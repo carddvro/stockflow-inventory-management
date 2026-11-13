@@ -1,0 +1,44 @@
+# Runs the whole system with one command:  docker compose up --build
+# - db:  PostgreSQL 16 with a persistent volume
+# - app: StockFlow (Node.js/Express) on http://localhost:3000
+#        On first start it creates the tables and loads demo data automatically.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: stockflow-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: stockflow
+      POSTGRES_PASSWORD: stockflow
+      POSTGRES_DB: stockflow
+    ports:
+      - "5433:5432"   # host port 5433 avoids clashing with a locally installed PostgreSQL
+    volumes:
+      - stockflow_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stockflow -d stockflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: stockflow-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://stockflow:stockflow@db:5432/stockflow
+      DB_SSL: "false"
+      AUTO_MIGRATE: "true"
+      JWT_SECRET: docker-demo-secret-change-me-for-real-deployments
+      JWT_EXPIRES_IN: 8h
+      CORS_ORIGINS: ""
+    ports:
+      - "3000:3000"
+
+volumes:
+  stockflow_pgdata:
