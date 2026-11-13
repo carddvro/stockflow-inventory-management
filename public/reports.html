@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports · StockFlow</title>
+  <link rel="icon" href="/img/favicon.svg">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <main id="page" class="d-none">
+    <div class="card mb-3">
+      <div class="card-body d-flex flex-wrap align-items-center gap-2">
+        <span class="fw-semibold me-2"><i class="bi bi-download me-2"></i>Export to CSV:</span>
+        <button class="btn btn-outline-primary btn-sm" data-export="inventory"><i class="bi bi-box-seam me-1"></i>Inventory</button>
+        <button class="btn btn-outline-primary btn-sm" data-export="sales"><i class="bi bi-receipt me-1"></i>Sales</button>
+        <button class="btn btn-outline-primary btn-sm" data-export="movements"><i class="bi bi-arrow-left-right me-1"></i>Stock movements</button>
+        <div class="ms-auto d-flex align-items-center gap-2">
+          <label for="days" class="small text-muted mb-0">Period</label>
+          <select id="days" class="form-select form-select-sm w-auto">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="365">Last year</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header bg-white fw-semibold"><i class="bi bi-trophy me-2"></i>Top selling products</div>
+          <div class="card-body"><div class="chart-box"><canvas id="top-chart" role="img" aria-label="Top products"></canvas></div></div>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead class="table-light"><tr><th>SKU</th><th>Product</th><th class="text-end">Units sold</th><th class="text-end">Revenue</th></tr></thead>
+              <tbody id="top-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header bg-white fw-semibold"><i class="bi bi-graph-up me-2"></i>Revenue per day</div>
+          <div class="card-body"><div class="chart-box"><canvas id="trend-chart" role="img" aria-label="Revenue per day"></canvas></div></div>
+          <div class="card-footer bg-white small text-muted" id="trend-summary"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header bg-white fw-semibold"><i class="bi bi-tags me-2"></i>Stock value by category</div>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead class="table-light"><tr><th>Category</th><th class="text-end">Products</th><th class="text-end">Units</th><th class="text-end">Value (cost)</th></tr></thead>
+              <tbody id="cat-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header bg-white fw-semibold"><i class="bi bi-exclamation-triangle me-2 text-warning"></i>Reorder list</div>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead class="table-light"><tr><th>SKU</th><th>Product</th><th>Supplier</th><th class="text-end">Stock</th><th class="text-end">Reorder at</th><th class="text-end">Suggested order</th></tr></thead>
+              <tbody id="reorder-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/pages/reports.js"></script>
+</body>
+</html>

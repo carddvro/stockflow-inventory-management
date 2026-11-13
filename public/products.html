@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Products · StockFlow</title>
+  <link rel="icon" href="/img/favicon.svg">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <main id="page" class="d-none">
+    <div class="card mb-3">
+      <div class="card-body">
+        <form id="filters" class="row g-2 align-items-end" novalidate>
+          <div class="col-12 col-md-4 col-xl-3">
+            <label class="form-label small mb-1" for="search">Search</label>
+            <input type="search" class="form-control" id="search" name="search" placeholder="Name or SKU" maxlength="100">
+          </div>
+          <div class="col-6 col-md-3 col-xl-2">
+            <label class="form-label small mb-1" for="categoryId">Category</label>
+            <select class="form-select" id="categoryId" name="categoryId"><option value="">All</option></select>
+          </div>
+          <div class="col-6 col-md-3 col-xl-2">
+            <label class="form-label small mb-1" for="supplierId">Supplier</label>
+            <select class="form-select" id="supplierId" name="supplierId"><option value="">All</option></select>
+          </div>
+          <div class="col-6 col-md-2 col-xl-2">
+            <label class="form-label small mb-1" for="sort">Sort by</label>
+            <select class="form-select" id="sort" name="sort">
+              <option value="name:asc">Name A–Z</option>
+              <option value="name:desc">Name Z–A</option>
+              <option value="quantity:asc">Stock low → high</option>
+              <option value="quantity:desc">Stock high → low</option>
+              <option value="sale_price:asc">Price low → high</option>
+              <option value="sale_price:desc">Price high → low</option>
+              <option value="created_at:desc">Newest first</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-auto">
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" id="lowStock" name="lowStock">
+              <label class="form-check-label" for="lowStock">Low stock only</label>
+            </div>
+          </div>
+          <div class="col-12 col-md-auto ms-md-auto">
+            <button type="button" class="btn btn-primary w-100" id="add-btn"><i class="bi bi-plus-lg me-1"></i>Add product</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 table-stack">
+          <thead class="table-light">
+            <tr>
+              <th>Product</th><th>Category</th><th>Supplier</th>
+              <th class="text-end">Cost</th><th class="text-end">Price</th><th class="text-end">Stock</th>
+              <th>Status</th><th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="products-body"></tbody>
+        </table>
+      </div>
+      <div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="small text-muted" id="result-info"></span>
+        <nav id="pagination" aria-label="Product pages"></nav>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add / edit modal -->
+  <div class="modal fade" id="product-modal" tabindex="-1" aria-labelledby="product-modal-title">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <form id="product-form" novalidate>
+          <div class="modal-header">
+            <h5 class="modal-title" id="product-modal-title">Add product</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div id="form-alert" class="alert alert-danger d-none"></div>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label" for="f-sku">SKU *</label>
+                <input class="form-control" id="f-sku" name="sku" required minlength="2" maxlength="50" pattern="[A-Za-z0-9\-_]+" placeholder="EL-005">
+                <div class="invalid-feedback">2–50 characters: letters, digits, - or _.</div>
+              </div>
+              <div class="col-md-8">
+                <label class="form-label" for="f-name">Name *</label>
+                <input class="form-control" id="f-name" name="name" required minlength="2" maxlength="150">
+                <div class="invalid-feedback">Name must be 2–150 characters.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="f-category">Category *</label>
+                <select class="form-select" id="f-category" name="categoryId" required><option value="">Choose…</option></select>
+                <div class="invalid-feedback">Please choose a category.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="f-supplier">Supplier</label>
+                <select class="form-select" id="f-supplier" name="supplierId"><option value="">None</option></select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label" for="f-cost">Cost price *</label>
+                <input type="number" class="form-control" id="f-cost" name="costPrice" required min="0" step="0.01">
+                <div class="invalid-feedback">Enter 0 or more.</div>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label" for="f-price">Sale price *</label>
+                <input type="number" class="form-control" id="f-price" name="salePrice" required min="0" step="0.01">
+                <div class="invalid-feedback">Enter 0 or more.</div>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label" for="f-quantity">Quantity</label>
+                <input type="number" class="form-control" id="f-quantity" name="quantity" min="0" step="1" value="0">
+                <div class="invalid-feedback">Whole number, 0 or more.</div>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label" for="f-reorder">Reorder level</label>
+                <input type="number" class="form-control" id="f-reorder" name="reorderLevel" min="0" step="1" value="5">
+                <div class="invalid-feedback">Whole number, 0 or more.</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="f-image">Image URL</label>
+                <input type="url" class="form-control" id="f-image" name="imageUrl" placeholder="https://…" maxlength="500">
+                <div class="invalid-feedback">Must be a valid http(s) URL.</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="f-description">Description</label>
+                <textarea class="form-control" id="f-description" name="description" rows="2" maxlength="2000"></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="save-btn"><i class="bi bi-check2 me-1"></i>Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stock history modal -->
+  <div class="modal fade" id="history-modal" tabindex="-1" aria-labelledby="history-title">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="history-title">Stock history</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-0">
+          <div class="table-responsive">
+            <table class="table mb-0">
+              <thead class="table-light"><tr><th>Date</th><th>Type</th><th class="text-end">Qty</th><th>Note</th><th>By</th></tr></thead>
+              <tbody id="history-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/pages/products.js"></script>
+</body>
+</html>

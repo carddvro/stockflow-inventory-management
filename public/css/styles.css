@@ -1,0 +1,186 @@
+/* ---------- StockFlow custom styles (on top of Bootstrap 5) ---------- */
+
+:root {
+  --sf-sidebar-width: 240px;
+  --sf-brand: #0d6efd;
+  --sf-sidebar-bg: #0f172a;
+  --sf-sidebar-text: #cbd5e1;
+}
+
+body {
+  background-color: #f4f6f9;
+}
+
+/* ---------- Layout: sidebar + content ---------- */
+.app-sidebar {
+  width: var(--sf-sidebar-width);
+  background: var(--sf-sidebar-bg);
+  color: var(--sf-sidebar-text);
+  min-height: 100vh;
+}
+
+@media (min-width: 992px) {
+  .app-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    flex-shrink: 0;
+  }
+}
+
+.app-sidebar .brand {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+
+.app-sidebar .brand i {
+  color: #60a5fa;
+}
+
+.app-sidebar .nav-link {
+  color: var(--sf-sidebar-text);
+  padding: 0.6rem 1.25rem;
+  border-left: 3px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.app-sidebar .nav-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.app-sidebar .nav-link.active {
+  color: #fff;
+  background: rgba(96, 165, 250, 0.15);
+  border-left-color: #60a5fa;
+}
+
+.app-sidebar .offcanvas-header .btn-close {
+  filter: invert(1);
+}
+
+.app-content {
+  min-width: 0;
+}
+
+.app-header {
+  min-height: 60px;
+}
+
+/* ---------- Cards / KPI ---------- */
+.kpi-card {
+  border: 0;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.kpi-card .kpi-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+.kpi-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.card {
+  border-radius: 0.75rem;
+}
+
+/* ---------- Tables ---------- */
+.product-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #e2e8f0;
+}
+
+.table > :not(caption) > * > * {
+  vertical-align: middle;
+}
+
+/* Stacked "card" rows on small screens: each cell shows its header label */
+@media (max-width: 767.98px) {
+  .table-stack thead {
+    display: none;
+  }
+  .table-stack tbody tr {
+    display: block;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .table-stack tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    border: 0;
+    padding: 0.35rem 0;
+  }
+  .table-stack tbody td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: #64748b;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+  }
+  .table-stack tbody td.td-actions {
+    justify-content: flex-end;
+  }
+  .table-stack tbody td.td-actions::before {
+    content: '';
+  }
+}
+
+/* ---------- Auth pages ---------- */
+.auth-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+}
+
+.auth-card {
+  max-width: 440px;
+  width: 100%;
+  border: 0;
+  border-radius: 1rem;
+}
+
+/* ---------- Misc ---------- */
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.sortable {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.sortable .bi {
+  font-size: 0.75rem;
+  opacity: 0.6;
+}
+
+#toast-container {
+  z-index: 1090;
+}
+
+.chart-box {
+  position: relative;
+  height: 300px;
+}
