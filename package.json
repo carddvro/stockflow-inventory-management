@@ -15,7 +15,13 @@
     "test": "cross-env NODE_ENV=test jest --runInBand --forceExit",
     "lint": "eslint src tests db"
   },
-  "keywords": ["inventory", "express", "postgresql", "jwt", "bootstrap"],
+  "keywords": [
+    "inventory",
+    "express",
+    "postgresql",
+    "jwt",
+    "bootstrap"
+  ],
   "author": "",
   "license": "MIT",
   "dependencies": {
@@ -39,6 +45,12 @@
   "jest": {
     "testEnvironment": "node",
     "testTimeout": 20000,
-    "setupFiles": ["<rootDir>/tests/setup-env.js"]
+    "setupFiles": [
+      "<rootDir>/tests/setup-env.js"
+    ],
+    "globalSetup": "<rootDir>/tests/globalSetup.js",
+    "testMatch": [
+      "<rootDir>/tests/**/*.test.js"
+    ]
   }
 }
