@@ -12,20 +12,41 @@ body {
 }
 
 /* ---------- Layout: sidebar + content ---------- */
-.app-sidebar {
+/* The sidebar is a Bootstrap "offcanvas-lg": a slide-in drawer on small
+   screens and a static column from 992px up. Bootstrap's own CSS sets
+   "background-color: transparent !important" on .offcanvas-lg and its body
+   at the large breakpoint, which made the sidebar look washed-out grey.
+   The overrides below use the same specificity + !important to win. */
+.app-sidebar.offcanvas-lg {
+  --bs-offcanvas-width: var(--sf-sidebar-width);
+  --bs-offcanvas-bg: var(--sf-sidebar-bg);
+  --bs-offcanvas-color: var(--sf-sidebar-text);
   width: var(--sf-sidebar-width);
-  background: var(--sf-sidebar-bg);
+  background-color: var(--sf-sidebar-bg) !important;
   color: var(--sf-sidebar-text);
   min-height: 100vh;
 }
 
 @media (min-width: 992px) {
-  .app-sidebar {
+  .app-sidebar.offcanvas-lg {
     position: sticky;
     top: 0;
     height: 100vh;
     flex-shrink: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
   }
+
+  /* Let the body fill the column so the user block sits at the bottom. */
+  .app-sidebar.offcanvas-lg .offcanvas-body {
+    flex-grow: 1;
+    background-color: transparent !important;
+  }
+}
+
+.app-sidebar .text-secondary {
+  color: #94a3b8 !important;
 }
 
 .app-sidebar .brand {
@@ -61,6 +82,59 @@ body {
 
 .app-sidebar .offcanvas-header .btn-close {
   filter: invert(1);
+}
+
+/* Collapse button at the bottom of the sidebar (desktop only). */
+.sidebar-toggle {
+  color: var(--sf-sidebar-text);
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  width: 100%;
+  padding: 0.65rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.sidebar-toggle:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Collapsed state: a narrow icon rail. Saved in localStorage by layout.js. */
+@media (min-width: 992px) {
+  .sidebar-collapsed .app-sidebar.offcanvas-lg {
+    --sf-sidebar-width: 72px;
+    width: 72px;
+  }
+  .sidebar-collapsed .app-sidebar .nav-link,
+  .sidebar-collapsed .app-sidebar .sidebar-toggle {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .sidebar-collapsed .app-sidebar .nav-link span,
+  .sidebar-collapsed .app-sidebar .sidebar-toggle span,
+  .sidebar-collapsed .app-sidebar .brand-text,
+  .sidebar-collapsed .app-sidebar .sidebar-user {
+    display: none;
+  }
+  .sidebar-collapsed .app-sidebar .brand {
+    text-align: center;
+  }
+  /* The user block (which normally pushes the button down) is hidden. */
+  .sidebar-collapsed .app-sidebar .sidebar-toggle {
+    margin-top: auto;
+  }
+  .sidebar-collapsed .app-sidebar .brand i {
+    margin-right: 0 !important;
+  }
+  .sidebar-collapsed .app-sidebar .nav-link i,
+  .sidebar-collapsed .app-sidebar .sidebar-toggle i {
+    font-size: 1.15rem;
+  }
 }
 
 .app-content {
@@ -183,4 +257,39 @@ body {
 .chart-box {
   position: relative;
   height: 300px;
+}
+
+/* Cards that must all be the same size (dashboard + reports grids).
+   Charts stretch to fill the body; long tables scroll inside the card. */
+.equal-card {
+  height: 420px;
+  display: flex;
+  flex-direction: column;
+}
+
+.equal-card > .card-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.equal-card .chart-box {
+  height: 100%;
+}
+
+.equal-card > .table-responsive {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.equal-card thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+@media (max-width: 767.98px) {
+  .equal-card .table-stack thead th {
+    position: static;
+  }
 }

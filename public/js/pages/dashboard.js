@@ -11,7 +11,7 @@
       Api.get('/api/reports/sales-trend?days=30'),
       Api.get('/api/reports/stock-by-category'),
       Api.get('/api/products/low-stock'),
-      Api.get('/api/sales?limit=5'),
+      Api.get('/api/sales?limit=8'),
     ]);
 
     const s = summary.data;
@@ -24,7 +24,7 @@
 
     renderTrendChart(trend.data);
     renderCategoryChart(byCategory.data);
-    renderLowStock(lowStock.data.slice(0, 8));
+    renderLowStock(lowStock.data);
     renderRecentSales(sales.data);
   } catch (err) {
     UI.toast(err.message, 'danger');
@@ -60,15 +60,12 @@
   }
 
   function renderCategoryChart(rows) {
-    const palette = ['#0d6efd', '#20c997', '#ffc107', '#dc3545', '#6f42c1', '#fd7e14', '#0dcaf0'];
-    new Chart($('category-chart'), {
-      type: 'doughnut',
-      data: {
-        labels: rows.map((r) => r.name),
-        datasets: [{ data: rows.map((r) => r.units), backgroundColor: rows.map((_, i) => palette[i % palette.length]) }],
-      },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } },
-    });
+    UI.doughnutChart(
+      $('category-chart'),
+      rows.map((r) => r.name),
+      rows.map((r) => r.units),
+      (v) => `${v} units`,
+    );
   }
 
   function renderLowStock(rows) {

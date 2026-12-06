@@ -73,6 +73,13 @@
         )
         .join('') + `<tr class="fw-bold table-light"><td colspan="3" class="text-end">Total</td><td class="text-end">${UI.money(totalValue)}</td></tr>`;
 
+    UI.doughnutChart(
+      $('cat-chart'),
+      cats.data.map((c) => c.name),
+      cats.data.map((c) => c.valueCost),
+      UI.money,
+    );
+
     $('reorder-body').innerHTML = low.data.length
       ? low.data
           .map(

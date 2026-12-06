@@ -27,7 +27,7 @@ const Layout = (() => {
     const links = NAV.filter((n) => !n.admin || user.role === 'admin')
       .map(
         (n) => `
-        <a class="nav-link ${n.key === active ? 'active' : ''}" href="${n.href}">
+        <a class="nav-link ${n.key === active ? 'active' : ''}" href="${n.href}" title="${UI.esc(n.label)}">
           <i class="bi bi-${n.icon}"></i><span>${UI.esc(n.label)}</span>
         </a>`,
       )
@@ -40,13 +40,14 @@ const Layout = (() => {
           <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
         </div>
         <div class="offcanvas-body d-flex flex-column p-0">
-          <div class="brand p-3 d-none d-lg-block"><i class="bi bi-boxes me-2"></i>StockFlow</div>
+          <div class="brand p-3 d-none d-lg-block"><i class="bi bi-boxes me-2"></i><span class="brand-text">StockFlow</span></div>
           <nav class="nav flex-column mt-2">${links}</nav>
-          <div class="mt-auto p-3 small border-top border-secondary-subtle">
+          <div class="mt-auto p-3 small border-top border-secondary-subtle sidebar-user">
             <div class="fw-semibold text-white">${UI.esc(user.name)}</div>
             <div class="text-secondary">${UI.esc(user.email)}</div>
             <span class="badge ${user.role === 'admin' ? 'text-bg-primary' : 'text-bg-secondary'} mt-1">${UI.esc(user.role)}</span>
           </div>
+          <button type="button" class="sidebar-toggle d-none d-lg-flex" id="sidebar-toggle"></button>
         </div>
       </aside>
       <div class="app-content flex-grow-1 d-flex flex-column min-vh-100">
@@ -75,8 +76,44 @@ const Layout = (() => {
     shell.querySelector('#content').appendChild(page);
     page.classList.remove('d-none');
     shell.querySelector('#logout-btn').addEventListener('click', Auth.logout);
+    setupSidebarToggle(shell.querySelector('#sidebar-toggle'));
     document.title = `${title} · StockFlow`;
     return user;
+  }
+
+  /* ---------- Collapsible sidebar (desktop) ---------- */
+  const COLLAPSE_KEY = 'stockflow.sidebarCollapsed';
+
+  function setupSidebarToggle(button) {
+    const root = document.documentElement;
+    const apply = (collapsed) => {
+      root.classList.toggle('sidebar-collapsed', collapsed);
+      button.innerHTML = collapsed
+        ? '<i class="bi bi-chevron-double-right"></i><span>Expand</span>'
+        : '<i class="bi bi-chevron-double-left"></i><span>Collapse menu</span>';
+      button.title = collapsed ? 'Expand menu' : 'Collapse menu';
+      button.setAttribute('aria-expanded', String(!collapsed));
+    };
+
+    let collapsed = false;
+    try {
+      collapsed = localStorage.getItem(COLLAPSE_KEY) === '1';
+    } catch (_) {
+      /* storage blocked: start expanded */
+    }
+    apply(collapsed);
+
+    button.addEventListener('click', () => {
+      collapsed = !collapsed;
+      apply(collapsed);
+      try {
+        localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0');
+      } catch (_) {
+        /* ignore */
+      }
+      // Charts size themselves on window resize; tell them the content area changed.
+      window.dispatchEvent(new Event('resize'));
+    });
   }
 
   return { render };

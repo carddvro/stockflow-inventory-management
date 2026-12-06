@@ -98,7 +98,20 @@ app.use('/api', routes);
 
 // ---- Static frontend ----
 const publicDir = path.join(__dirname, '..', 'public');
-app.use(express.static(publicDir, { maxAge: config.isProduction ? '1h' : 0 }));
+// HTML, CSS and JS are revalidated on every load ("no-cache" + ETag, a cheap
+// 304 when unchanged) so a redeploy is picked up immediately. Images rarely
+// change and may be cached for a day.
+app.use(
+  express.static(publicDir, {
+    setHeaders: (res, filePath) => {
+      if (/\.(html|css|js)$/.test(filePath)) {
+        res.setHeader('Cache-Control', 'no-cache');
+      } else if (config.isProduction) {
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+      }
+    },
+  }),
+);
 
 // ---- 404 + error handling ----
 app.use('/api', notFound);

@@ -73,12 +73,18 @@ Open http://localhost:3000.
 
 ## 3. Running the tests
 
+The suite **drops and recreates all tables** in `TEST_DATABASE_URL` (or in `DATABASE_URL` if that is not set),
+so give it its own database. With the Docker database, create it once:
+
+```bash
+docker exec stockflow-db psql -U stockflow -d postgres -c "CREATE DATABASE stockflow_test OWNER stockflow;"
+```
+
+`.env.example` already points `TEST_DATABASE_URL` at `stockflow_test`. Then run the 54 Jest + Supertest tests:
+
 ```bash
 npm test
 ```
-
-The suite drops and recreates all tables in the database referenced by `DATABASE_URL`
-(set `TEST_DATABASE_URL` in `.env` to use a separate database). It then runs 54 Jest + Supertest tests.
 
 ## 4. Deployment to Render
 

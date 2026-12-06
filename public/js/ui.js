@@ -208,8 +208,74 @@ const UI = (() => {
     return `<tr><td colspan="${colspan}" class="text-center py-4"><span class="spinner-border spinner-border-sm me-2"></span>Loading…</td></tr>`;
   }
 
+  /* ---------- Doughnut chart with percentages ---------- */
+  const CHART_PALETTE = ['#0d6efd', '#20c997', '#ffc107', '#dc3545', '#6f42c1', '#fd7e14', '#0dcaf0'];
+
+  /** Share of a slice among the slices that are currently visible (legend can hide some). */
+  function slicePercent(chart, index) {
+    const values = chart.data.datasets[0].data;
+    const total = values.reduce((sum, v, i) => (chart.getDataVisibility(i) ? sum + Number(v) : sum), 0);
+    return total ? (Number(values[index]) / total) * 100 : 0;
+  }
+
+  /** Chart.js plugin that writes "NN%" on every slice big enough to hold it. */
+  const percentLabelsPlugin = {
+    id: 'percentLabels',
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      ctx.save();
+      ctx.font = '600 12px system-ui, -apple-system, "Segoe UI", sans-serif';
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      chart.getDatasetMeta(0).data.forEach((arc, i) => {
+        if (!chart.getDataVisibility(i)) return;
+        const pct = slicePercent(chart, i);
+        if (pct < 5) return; // too thin to fit text; the legend and tooltip still show it
+        const { x, y } = arc.tooltipPosition();
+        ctx.fillText(`${Math.round(pct)}%`, x, y);
+      });
+      ctx.restore();
+    },
+  };
+
+  /**
+   * Draws a doughnut chart whose slices, legend and tooltips show percentages.
+   * `format` turns a raw value into tooltip text (e.g. money).
+   */
+  function doughnutChart(canvas, labels, values, format = (v) => v) {
+    return new Chart(canvas, {
+      type: 'doughnut',
+      data: {
+        labels,
+        datasets: [{ data: values, backgroundColor: labels.map((_, i) => CHART_PALETTE[i % CHART_PALETTE.length]) }],
+      },
+      plugins: [percentLabelsPlugin],
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              generateLabels(chart) {
+                const base = Chart.overrides.doughnut.plugins.legend.labels.generateLabels(chart);
+                return base.map((item) => ({ ...item, text: `${item.text} (${slicePercent(chart, item.index).toFixed(1)}%)` }));
+              },
+            },
+          },
+          tooltip: {
+            callbacks: {
+              label: (c) => ` ${format(c.parsed)} · ${slicePercent(c.chart, c.dataIndex).toFixed(1)}%`,
+            },
+          },
+        },
+      },
+    });
+  }
+
   return {
     esc, money, date, qs, toast, confirm, validateForm, clearFieldErrors, setFieldErrors,
-    formData, busy, pagination, debounce, stockBadge, emptyRow, loadingRow,
+    formData, busy, pagination, debounce, stockBadge, emptyRow, loadingRow, doughnutChart,
   };
 })();
