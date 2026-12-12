@@ -75,7 +75,7 @@ function toCsv(headers, rows) {
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = [headers.map(esc).join(',')];
   for (const r of rows) lines.push(headers.map((h) => esc(r[h])).join(','));
-  return `﻿${lines.join('\r\n')}\r\n`; // BOM so Excel opens UTF-8 correctly
+  return `\uFEFF${lines.join('\r\n')}\r\n`; // BOM so Excel opens UTF-8 correctly
 }
 
 async function exportCsv(type) {

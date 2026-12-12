@@ -17,7 +17,7 @@ const Auth = (() => {
       const { user } = await Api.get('/api/auth/me');
       currentUser = user;
       return user;
-    } catch (err) {
+    } catch {
       // Api already redirects on 401; anything else is shown and treated as logged out.
       Api.clearToken();
       window.location.href = '/login.html';
